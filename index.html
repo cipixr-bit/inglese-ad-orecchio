@@ -83,7 +83,10 @@ function mountPlayer(vid,cb){ready=false;const go=()=>{P=new YT.Player('yt',{vid
  if(apiReady)go();else pending=go}
 const now=()=>ready?P.getCurrentTime():0;
 function segment(a,b,rate){if(!ready)return;clearInterval(timer);P.setPlaybackRate(rate||1);P.seekTo(Math.max(0,a),true);P.playVideo();stopAt=b;
- timer=setInterval(()=>{if(now()>=stopAt){P.pauseVideo();clearInterval(timer);const f=document.querySelector('.bx');if(f)f.focus()}},50)}
+ let armed=false;
+ timer=setInterval(()=>{if(!ready||P.getPlayerState()!==1)return;const t=now();
+  if(!armed){armed=true;if(t<a-1||t>b+1){P.seekTo(Math.max(0,a),true);return}}
+  if(t>=stopAt){P.pauseVideo();clearInterval(timer);const f=document.querySelector('.bx');if(f)f.focus()}},50)}
 function stopAll(){clearInterval(timer);try{P&&P.destroy()}catch(e){}P=null;ready=false}
 /* --- elenco --- */
 let form=false,ask=null,pre={},cat='trad';
@@ -93,7 +96,7 @@ function home(){stopAll();const list=Object.values(songs).sort((a,b)=>(b.t||0)-(
  :'<div class="acts"><button class="btn main" id="sN">+ Aggiungi una canzone</button></div>')+'</div>'+
  (list.length?'<div class="grid">'+list.map(s=>'<div class="song"><b>'+esc(s.title)+'</b><small>'+s.lines.length+' versi'+(s.marks.length<s.lines.length?' · da segnare':'')+(s.best!=null?' · migliore: '+s.best+'%':'')+'</small><div class="acts"><button class="btn main sm" data-go="'+esc(s.id)+'">'+(s.marks.length<s.lines.length?'Segna i versi':'Esercitati')+'</button>'+(s.marks.length>=s.lines.length?'<button class="btn sm" data-mk="'+esc(s.id)+'">Rifai i segni</button>':'')+(ask===s.id?'<button class="btn sm" data-del="'+esc(s.id)+'">Sì, elimina</button><button class="btn sm" data-no="1">No</button>':'<button class="btn sm" data-ask="'+esc(s.id)+'">Elimina</button>')+'</div></div>').join('')+'</div>'
  :'<p class="hint">Nessuna canzone ancora. Per iniziare scegline una lenta e cantata chiaramente; i "lyric video" funzionano bene.</p>')+
- '<p class="hint">Le canzoni restano salvate solo in questo browser.</p><div class="card" id="cat"></div>';
+ '<p class="hint">Le canzoni restano salvate solo in questo browser. A volte YouTube mostra prima una pubblicità: aspetta che finisca.</p><div class="card" id="cat"></div>';
  const n=$('#sN');if(n)n.onclick=()=>{form=true;pre={};home();$('#sT').focus()};
  catalog();
  const c=$('#sC');if(c)c.onclick=()=>{form=false;pre={};home()};
@@ -133,7 +136,7 @@ function mark(s){stopAll();let k=-1;const marks=[];let start=0;
  '<p id="ins">Fai partire il video. Quando inizia a cantare il primo verso, premi il pulsante rosso. Poi premilo alla fine di ogni verso.</p><div class="acts"><button class="btn red" id="m">Inizia a cantare adesso</button><button class="btn sm" id="u">Annulla l\'ultimo</button><button class="btn sm" id="r">Ricomincia</button></div><p class="hint">Puoi usare anche la barra spaziatrice.</p><div class="lyr" id="ly"></div></div>';
  const draw=()=>{$('#ly').innerHTML=s.lines.map((l,i)=>'<p class="'+(i===k?'cur':i<k?'dn':'')+'">'+esc(l)+'</p>').join('');const c=$('#ly .cur');if(c)c.scrollIntoView({block:'nearest'});
   $('#m').textContent=k<0?'Inizia a cantare adesso':k<s.lines.length-1?'Fine di questo verso':'Fine dell\'ultimo verso'};
- const press=()=>{if(!ready)return;if(P.getPlayerState()!==1)P.playVideo();const t=now();if(k<0){start=Math.max(0,t-.4);k=0}else{marks.push(t);k++}
+ const press=()=>{if(!ready)return;if(P.getPlayerState()!==1){P.playVideo();$('#ins').textContent='Prima fai partire il video (se c\'è la pubblicità, aspetta che finisca), poi premi il pulsante rosso quando inizia il primo verso.';return}const t=now();if(k<0){start=Math.max(0,t-.4);k=0}else{marks.push(t);k++}
   if(k>=s.lines.length){s.marks=marks;s.start=start;s.t=Date.now();save();P.pauseVideo();practice(s);return}draw()};
  $('#m').onclick=press;
  $('#u').onclick=()=>{if(k>0){marks.pop();k--}else k=-1;draw();if(ready)P.seekTo(Math.max(0,(k>0?marks[k-1]:k===0?start:0)-1),true)};
@@ -143,11 +146,11 @@ function mark(s){stopAll();let k=-1;const marks=[];let start=0;
  document.addEventListener('keydown',key);
  mountPlayer(s.vid);draw()}
 /* --- esercizio --- */
-function practice(s){stopAll();let i=0,mode='half',res=[],checked=false,slow=false;
+function practice(s){stopAll();let i=0,mode='half',res=[],checked=false,slow=false,heard=false;
  app.innerHTML='<button class="back" id="bk">← Le mie canzoni</button><div class="card"><div class="meta"><span id="hd"></span><span class="chips" id="md"></span></div><div class="vid"><div id="yt"></div></div><p class="hint" id="vErr"></p><div id="ex"></div></div>';
  $('#bk').onclick=home;
  const seg=k=>[k?s.marks[k-1]:s.start,s.marks[k]+.15];
- const play=()=>{const [a,b]=seg(i);segment(a-.1,b,slow?.75:1)};
+ const play=()=>{const [a,b]=seg(i);segment(a-.1,b,slow?.75:1);if(!heard){heard=true;const p=$('#pl');if(p)p.textContent='▶ Riascolta il verso'}};
  const modes=[['all','Tutte le parole'],['half','Metà'],['one','Una parola']];
  function draw(){
   if(i>=s.lines.length){const ok=res.reduce((a,r)=>a+r.ok,0),tot=res.reduce((a,r)=>a+r.tot,0),pct=tot?Math.round(ok/tot*100):0;s.best=Math.max(s.best||0,pct);save();
@@ -160,7 +163,7 @@ function practice(s){stopAll();let i=0,mode='half',res=[],checked=false,slow=fal
   $('#md').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;checked=false;draw()});
   $('#ex').innerHTML='<div class="slots" id="sl">'+slots(tk,hid,r&&r.map)+'</div>'+
   (r?'<p class="hint">'+(r.ok===r.tot?'Perfetto!':r.ok+' parole giuste su '+r.tot)+'</p>':'<p class="hint">Ogni trattino è una lettera. Spazio passa alla parola dopo, Invio controlla.</p>')+
-  '<div class="acts"><button class="btn" id="pl">▶ Riascolta il verso</button><button class="btn" id="sw" aria-pressed="'+slow+'">'+(slow?'Velocità normale':'Più lento')+'</button>'+
+  '<div class="acts"><button class="btn" id="pl">'+(heard?'▶ Riascolta il verso':'▶ Ascolta il verso')+'</button><button class="btn" id="sw" aria-pressed="'+slow+'">'+(slow?'Velocità normale':'Più lento')+'</button>'+
   (r?'<button class="btn main" id="nx">Avanti</button><a class="btn" target="_blank" rel="noopener" href="https://translate.google.com/?sl=en&tl=it&op=translate&text='+encodeURIComponent(L)+'">Traduci il verso</a>':'<button class="btn main" id="ck">Controlla</button><button class="btn" id="ht">Aiutino</button><button class="btn" id="sk">Non lo so</button>')+'</div>'+
   '<p class="hint">Il video si ferma troppo presto o troppo tardi? <button class="btn sm" id="am">− mezzo secondo</button> <button class="btn sm" id="ap">+ mezzo secondo</button></p>'+
   '<div class="prog"><i style="width:'+Math.round(i/s.lines.length*100)+'%"></i></div>';
