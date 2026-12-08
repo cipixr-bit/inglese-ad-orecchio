@@ -133,12 +133,13 @@ function catalog(){const el=$('#cat');if(!el)return;
 /* --- segna i versi --- */
 function mark(s){stopAll();let k=-1;const marks=[];let start=0;
  app.innerHTML='<button class="back" id="bk">← Le mie canzoni</button><div class="card"><div class="meta"><span>'+esc(s.title)+' · segna i versi</span></div><div class="vid"><div id="yt"></div></div><p class="hint" id="vErr"></p>'+
- '<p id="ins">Fai partire il video. Quando inizia a cantare il primo verso, premi il pulsante rosso. Poi premilo alla fine di ogni verso.</p><div class="acts"><button class="btn red" id="m">Inizia a cantare adesso</button><button class="btn sm" id="u">Annulla l\'ultimo</button><button class="btn sm" id="r">Ricomincia</button></div><p class="hint">Puoi usare anche la barra spaziatrice.</p><div class="lyr" id="ly"></div></div>';
- const draw=()=>{$('#ly').innerHTML=s.lines.map((l,i)=>'<p class="'+(i===k?'cur':i<k?'dn':'')+'">'+esc(l)+'</p>').join('');const c=$('#ly .cur');if(c)c.scrollIntoView({block:'nearest'});
+ '<p id="ins">Fai partire il video. Quando inizia a cantare, premi il pulsante rosso. Poi premilo ogni volta che il cantante finisce una frase e fa una pausa.</p><div class="acts"><button class="btn red" id="m">Inizia a cantare adesso</button><button class="btn sm" id="u">Annulla l\'ultimo</button><button class="btn sm" id="r">Ricomincia</button></div><p class="hint">Puoi usare anche la barra spaziatrice. Il testo è nascosto per non rovinarti l\'ascolto: ogni trattino è una lettera, così vedi quanto è lungo il verso. Se ti perdi, puoi sbirciare.</p><div class="lyr" id="ly"></div><div class="acts"><button class="btn sm" id="pk">Mostra il testo</button></div></div>';
+ let peek=false;const mask=l=>l.replace(/[A-Za-z0-9'’]/g,'_');
+ const draw=()=>{$('#ly').innerHTML=s.lines.map((l,i)=>'<p class="'+(i===k?'cur':i<k?'dn':'')+'" style="font-family:'+(peek?'inherit':'JetBrains Mono,monospace')+'">'+(i+1)+'. '+esc(peek?l:mask(l))+'</p>').join('');$('#pk').textContent=peek?'Nascondi il testo':'Mostra il testo';const c=$('#ly .cur');if(c)c.scrollIntoView({block:'nearest'});
   $('#m').textContent=k<0?'Inizia a cantare adesso':k<s.lines.length-1?'Fine di questo verso':'Fine dell\'ultimo verso'};
  const press=()=>{if(!ready)return;if(P.getPlayerState()!==1){P.playVideo();$('#ins').textContent='Prima fai partire il video (se c\'è la pubblicità, aspetta che finisca), poi premi il pulsante rosso quando inizia il primo verso.';return}const t=now();if(k<0){start=Math.max(0,t-.4);k=0}else{marks.push(t);k++}
   if(k>=s.lines.length){s.marks=marks;s.start=start;s.t=Date.now();save();P.pauseVideo();practice(s);return}draw()};
- $('#m').onclick=press;
+ $('#m').onclick=press;$('#pk').onclick=()=>{peek=!peek;draw()};
  $('#u').onclick=()=>{if(k>0){marks.pop();k--}else k=-1;draw();if(ready)P.seekTo(Math.max(0,(k>0?marks[k-1]:k===0?start:0)-1),true)};
  $('#r').onclick=()=>{k=-1;marks.length=0;if(ready){P.seekTo(0,true);P.pauseVideo()}draw()};
  $('#bk').onclick=()=>{document.removeEventListener('keydown',key);home()};
