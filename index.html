@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canzoni ad orecchio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f1ec,#12151c);--ink:light-dark(#17181c,#eceae4);--mut:light-dark(#5d6170,#a3a7b3);
+--red:light-dark(#c8102e,#9e1428);--card:light-dark(#fff,#1d2230);--marg:light-dark(#e8838f,#7a2a35);
+--blue:light-dark(#1f4fa3,#8fb4ff);--line:light-dark(#dedad0,#2c3240);--ok:light-dark(#1d7a4c,#5fd39a);--ko:light-dark(#c8102e,#ff7d8c);--soft:light-dark(#f6f4ef,#232838)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{background:var(--red);color:#fff;padding:20px max(5vw,16px) 56px}
+.top div{max-width:900px;margin:0 auto}
+h1{font:700 clamp(28px,5vw,40px)/1.05 Fraunces,Georgia,serif;margin:0 0 4px}
+h2{font:700 24px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+main{max-width:900px;margin:-36px auto 48px;padding:0 max(4vw,12px)}
+.card{position:relative;background:var(--card);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.13);padding:18px 22px 22px 52px;margin-bottom:14px}
+.card::before{content:"";position:absolute;left:36px;top:0;bottom:0;width:2px;background:var(--marg)}
+.vid{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;margin:6px 0 14px}
+.vid>*{position:absolute;inset:0;width:100%;height:100%}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;color:var(--mut);font-size:14px;min-height:44px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;min-height:44px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--card)}
+.slots{display:flex;flex-wrap:wrap;gap:12px 10px;align-items:flex-end;font-size:20px;margin:12px 0 6px}
+.fix{white-space:pre}
+.bx{font:600 20px/1.3 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.3ch;width:calc(var(--n)*1.3ch + 2px);padding:0 0 2px;border:0;border-radius:0;background:linear-gradient(90deg,var(--blue) 0 1ch,transparent 1ch) 0 100%/1.3ch 2px repeat-x}
+.bx:focus{background-color:var(--soft)}
+.w-ok{color:var(--ok);font-weight:700}.w-ko{color:var(--ko);font-weight:700}.w-ko s{color:var(--mut);font-weight:400;margin-right:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:1px solid var(--line);border-radius:12px;min-height:48px;padding:10px 18px;font-weight:700;background:var(--soft)}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red);font-size:19px;min-height:64px;flex:1 1 260px}
+.btn.sm{min-height:44px;padding:6px 14px;font-weight:600}
+.back{border:0;background:none;color:var(--blue);font-weight:600;min-height:44px;padding:0}
+.lyr{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.lyr p{margin:2px 0;color:var(--mut)}.lyr p.cur{color:var(--ink);font-weight:700;font-size:19px}.lyr p.dn{color:var(--ok)}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.f label{display:block;font-weight:600;margin:12px 0 4px}
+.f input,.f textarea{width:100%;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:16px}
+.f textarea{min-height:220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.song{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.14);display:flex;flex-direction:column;gap:4px}
+.song b{font:700 20px/1.2 Fraunces,Georgia,serif}.song small{color:var(--mut)}
+.prog{height:6px;border-radius:9px;background:var(--line);margin-top:12px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok)}
+.score{font:700 60px/1 Fraunces,Georgia,serif;color:var(--ok)}
+a{color:var(--blue)}
+@media(max-width:600px){.card{padding-left:38px;padding-right:14px}.card::before{left:24px}.bx,.slots{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="top"><div><h1>Canzoni ad orecchio</h1><p style="margin:0">Il video si ferma dopo ogni verso: tu scrivi quello che hai sentito.</p></div></header>
+<main id="app"></main>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='canzoni-orecchio-v1';
+let songs={};try{songs=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(songs))}catch(e){}};
+const vidId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u.trim())?u.trim():'')};
+/* --- caselle --- */
+const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]/g,'');
+function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const same=(a,b)=>a===b||(b.length>=6&&lev(a,b)<=1);
+const tokens=l=>l.split(/\s+/).filter(Boolean).map(raw=>{const m=raw.match(/^([^A-Za-z0-9]*)([A-Za-z0-9][A-Za-z0-9'’-]*[A-Za-z0-9]|[A-Za-z0-9])?([^A-Za-z0-9]*)$/);return !m||!m[2]?{fix:raw}:{pre:m[1],core:m[2],post:m[3],n:norm(m[2])}});
+function hidden(tk,mode){const idx=tk.map((t,i)=>t.core?i:-1).filter(i=>i>=0);if(mode==='all')return new Set(idx);const el=idx.filter(i=>tk[i].n.length>=3);if(!el.length)return new Set(idx.slice(0,1));if(mode==='one')return new Set([el.reduce((a,b)=>tk[b].n.length>tk[a].n.length?b:a)]);return new Set(el.filter((_,k)=>k%2===0))}
+const slots=(tk,hid,res)=>tk.map((t,i)=>{if(t.fix)return '<span class="fix">'+esc(t.fix)+'</span>';const pre=esc(t.pre),post=esc(t.post);
+ if(!hid.has(i))return '<span class="fix">'+pre+esc(t.core)+post+'</span>';
+ if(res){const r=res[i];return '<span>'+pre+(r.ok?'<span class="w-ok">'+esc(t.core)+'</span>':'<span class="w-ko">'+(r.v?'<s>'+esc(r.v)+'</s>':'')+esc(t.core)+'</span>')+post+'</span>'}
+ return '<span class="fix">'+pre+'<input class="bx" data-i="'+i+'" style="--n:'+t.core.length+'" maxlength="'+t.core.length+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Parola di '+t.core.length+' lettere">'+post+'</span>'}).join(' ');
+/* --- player --- */
+let P=null,ready=false,apiReady=false,stopAt=null,timer=null,pending=null;
+window.onYouTubeIframeAPIReady=()=>{apiReady=true;if(pending)pending()};
+function mountPlayer(vid,cb){ready=false;const go=()=>{P=new YT.Player('yt',{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{onReady:()=>{ready=true;cb&&cb()},onError:e=>{const v=$('#vErr');if(v)v.textContent='YouTube non permette di riprodurre questo video qui (codice '+e.data+'). Prova un altro video della stessa canzone, per esempio un lyric video.'}}})};
+ if(apiReady)go();else pending=go}
+const now=()=>ready?P.getCurrentTime():0;
+function segment(a,b,rate){if(!ready)return;clearInterval(timer);P.setPlaybackRate(rate||1);P.seekTo(Math.max(0,a),true);P.playVideo();stopAt=b;
+ timer=setInterval(()=>{if(now()>=stopAt){P.pauseVideo();clearInterval(timer);const f=document.querySelector('.bx');if(f)f.focus()}},50)}
+function stopAll(){clearInterval(timer);try{P&&P.destroy()}catch(e){}P=null;ready=false}
+/* --- elenco --- */
+let form=false,ask=null,pre={},cat='trad';
+function home(){stopAll();const list=Object.values(songs).sort((a,b)=>(b.t||0)-(a.t||0));
+ app.innerHTML='<div class="card"><h2>Le mie canzoni</h2><p>Incolla il link YouTube e il testo. La prima volta ascolti la canzone e premi un tasto alla fine di ogni verso. Da lì in poi il video si ferma da solo e tu scrivi.</p>'+
+ (form?'<form class="f" id="sf"><label for="sT">Titolo</label><input id="sT" required value="'+esc(pre.t||'')+'"><label for="sU">Link YouTube</label><input id="sU" required placeholder="https://www.youtube.com/watch?v=...">'+(pre.q?'<p class="hint"><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(pre.q)+'" target="_blank" rel="noopener">Cerca il video su YouTube</a>, poi copia il link dalla barra degli indirizzi e incollalo qui.</p>':'')+'<label for="sX">Testo, una riga per verso</label>'+(pre.q&&!pre.x?'<p class="hint"><a href="https://www.google.com/search?q='+encodeURIComponent(pre.q+' lyrics')+'" target="_blank" rel="noopener">Cerca il testo su Google</a>, copialo e incollalo qui sotto.</p>':'')+(pre.x?'<p class="hint">Testo tradizionale già inserito. Le versioni cantate a volte cambiano qualche parola: se serve, correggi.</p>':'')+'<textarea id="sX" required placeholder="Incolla qui il testo">'+esc(pre.x||'')+'</textarea><p class="hint" id="fErr"></p><div class="acts"><button class="btn main">Salva e segna i versi</button><button type="button" class="btn" id="sC">Annulla</button></div></form>'
+ :'<div class="acts"><button class="btn main" id="sN">+ Aggiungi una canzone</button></div>')+'</div>'+
+ (list.length?'<div class="grid">'+list.map(s=>'<div class="song"><b>'+esc(s.title)+'</b><small>'+s.lines.length+' versi'+(s.marks.length<s.lines.length?' · da segnare':'')+(s.best!=null?' · migliore: '+s.best+'%':'')+'</small><div class="acts"><button class="btn main sm" data-go="'+esc(s.id)+'">'+(s.marks.length<s.lines.length?'Segna i versi':'Esercitati')+'</button>'+(s.marks.length>=s.lines.length?'<button class="btn sm" data-mk="'+esc(s.id)+'">Rifai i segni</button>':'')+(ask===s.id?'<button class="btn sm" data-del="'+esc(s.id)+'">Sì, elimina</button><button class="btn sm" data-no="1">No</button>':'<button class="btn sm" data-ask="'+esc(s.id)+'">Elimina</button>')+'</div></div>').join('')+'</div>'
+ :'<p class="hint">Nessuna canzone ancora. Per iniziare scegline una lenta e cantata chiaramente; i "lyric video" funzionano bene.</p>')+
+ '<p class="hint">Le canzoni restano salvate solo in questo browser.</p><div class="card" id="cat"></div>';
+ const n=$('#sN');if(n)n.onclick=()=>{form=true;pre={};home();$('#sT').focus()};
+ catalog();
+ const c=$('#sC');if(c)c.onclick=()=>{form=false;pre={};home()};
+ const f=$('#sf');if(f)f.onsubmit=e=>{e.preventDefault();const vid=vidId($('#sU').value);if(!vid){$('#fErr').textContent='Non riconosco il link: copialo dalla barra degli indirizzi di YouTube.';return}
+  const lines=[];$('#sX').value.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!/^\[.*\]$/.test(l)).forEach(l=>lines.push(l));if(!lines.length)return;
+  const id='s'+Date.now().toString(36);songs[id]={id,title:$('#sT').value.trim(),vid,lines,marks:[],start:0,t:Date.now()};save();form=false;pre={};mark(songs[id])};
+ app.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{ask=b.dataset.ask;home()});
+ app.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{ask=null;home()});
+ app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{delete songs[b.dataset.del];save();ask=null;home()});
+ app.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>mark(songs[b.dataset.mk]));
+ app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const s=songs[b.dataset.go];s.marks.length<s.lines.length?mark(s):practice(s)})}
+
+/* --- catalogo --- */
+const TRAD=[
+{t:"Scarborough Fair",lv:"Facile",why:"Lenta e ripetitiva, con il ritornello delle erbe aromatiche.",x:"Are you going to Scarborough Fair?\nParsley, sage, rosemary and thyme\nRemember me to one who lives there\nShe once was a true love of mine\nTell her to make me a cambric shirt\nParsley, sage, rosemary and thyme\nWithout no seams nor needlework\nThen she'll be a true love of mine\nTell her to find me an acre of land\nParsley, sage, rosemary and thyme\nBetween the salt water and the sea strand\nThen she'll be a true love of mine"},
+{t:"My Bonnie Lies over the Ocean",lv:"Facile",why:"Frasi brevissime che si ripetono: ottima per cominciare.",x:"My Bonnie lies over the ocean\nMy Bonnie lies over the sea\nMy Bonnie lies over the ocean\nOh, bring back my Bonnie to me\nBring back, bring back\nOh, bring back my Bonnie to me, to me\nBring back, bring back\nOh, bring back my Bonnie to me\nLast night as I lay on my pillow\nLast night as I lay on my bed\nLast night as I lay on my pillow\nI dreamt that my Bonnie was dead"},
+{t:"What Shall We Do with the Drunken Sailor",lv:"Facile",why:"Canto marinaresco allegro, parole semplici e ritmo forte.",x:"What shall we do with a drunken sailor?\nWhat shall we do with a drunken sailor?\nWhat shall we do with a drunken sailor?\nEarly in the morning!\nWay hay and up she rises\nWay hay and up she rises\nWay hay and up she rises\nEarly in the morning!\nPut him in the long boat till he's sober\nPut him in the long boat till he's sober\nPut him in the long boat till he's sober\nEarly in the morning!"},
+{t:"Silent Night",lv:"Facile",why:"Il canto di Natale: lento, e la melodia la conosci già.",x:"Silent night, holy night\nAll is calm, all is bright\nRound yon Virgin, Mother and Child\nHoly infant so tender and mild\nSleep in heavenly peace\nSleep in heavenly peace"},
+{t:"Molly Malone",lv:"Medio",why:"La canzone simbolo di Dublino, con accento irlandese.",x:"In Dublin's fair city, where the girls are so pretty\nI first set my eyes on sweet Molly Malone\nAs she wheeled her wheelbarrow\nThrough streets broad and narrow\nCrying, cockles and mussels, alive, alive, oh!\nAlive, alive, oh\nAlive, alive, oh\nCrying, cockles and mussels, alive, alive, oh!\nShe was a fishmonger\nAnd sure 'twas no wonder\nFor so were her father and mother before\nAnd they each wheeled their barrow\nThrough streets broad and narrow\nCrying, cockles and mussels, alive, alive, oh!"},
+{t:"Amazing Grace",lv:"Medio",why:"Lenta e cantata con chiarezza, ma con parole antiche come 'twas e wretch.",x:"Amazing grace! How sweet the sound\nThat saved a wretch like me!\nI once was lost, but now am found\nWas blind, but now I see\n'Twas grace that taught my heart to fear\nAnd grace my fears relieved\nHow precious did that grace appear\nThe hour I first believed"},
+{t:"Danny Boy",lv:"Medio",why:"Ballata irlandese lenta ed emozionante.",x:"Oh Danny boy, the pipes, the pipes are calling\nFrom glen to glen, and down the mountain side\nThe summer's gone, and all the roses falling\nIt's you, it's you must go and I must bide\nBut come ye back when summer's in the meadow\nOr when the valley's hushed and white with snow\nIt's I'll be here in sunshine or in shadow\nOh Danny boy, oh Danny boy, I love you so"}];
+const POP=[
+["Let It Be","The Beatles","Facile","Lenta, frasi semplici e ripetute."],["Imagine","John Lennon","Facile","Lenta e chiarissima, tanti verbi al presente."],["Yellow","Coldplay","Facile","Frasi brevi, ritmo lento."],["Someone Like You","Adele","Facile","Pronuncia chiara, tanto passato semplice."],["Perfect","Ed Sheeran","Facile","Lessico dell'amore, si capisce bene."],["Someone You Loved","Lewis Capaldi","Facile","Lenta, accento britannico."],
+["Just the Way You Are","Bruno Mars","Medio","Complimenti e aggettivi, ritmo medio."],["Wonderwall","Oasis","Medio","Inglese britannico e qualche modo di dire."],["Shake It Off","Taylor Swift","Medio","Phrasal verbs e linguaggio colloquiale."],["New Rules","Dua Lipa","Medio","Imperativi e frasi negative."],["As It Was","Harry Styles","Medio","Ritmo veloce ma parole semplici."],["Don't Stop Me Now","Queen","Medio","Velocità crescente, tante immagini."],["Birds of a Feather","Billie Eilish","Medio","Voce morbida, frasi da ascoltare con attenzione."],
+["Shape of You","Ed Sheeran","Difficile","Veloce, con parole legate tra loro."],["Do I Wanna Know?","Arctic Monkeys","Difficile","Accento del nord dell'Inghilterra e slang."],["Espresso","Sabrina Carpenter","Difficile","Slang recente e giochi di parole."],["Bohemian Rhapsody","Queen","Difficile","Lunga, cambia stile e ha parole insolite."],["Lose Yourself","Eminem","Difficile","Rap velocissimo: una vera sfida."]];
+function catalog(){const el=$('#cat');if(!el)return;
+ const tabs='<div class="chips"><button class="chip" data-c="trad" aria-pressed="'+(cat==='trad')+'">Tradizionali, testo già pronto</button><button class="chip" data-c="pop" aria-pressed="'+(cat==='pop')+'">Famose, per il B1</button></div>';
+ const body=cat==='trad'?'<p class="hint">Canzoni popolari libere da diritti: il testo è già inserito, scegli solo il video.</p><div class="grid">'+TRAD.map((s,i)=>'<div class="song"><b>'+esc(s.t)+'</b><small>'+s.lv+' · '+esc(s.why)+'</small><div class="acts"><button class="btn main sm" data-tr="'+i+'">Scegli</button></div></div>').join('')+'</div>'
+ :'<p class="hint">Il testo di queste canzoni è protetto: lo copi tu da Google, ti metto il link pronto.</p>'+['Facile','Medio','Difficile'].map(lv=>'<h2 style="font-size:19px;margin-top:14px">'+lv+'</h2><div class="grid">'+POP.filter(p=>p[2]===lv).map(p=>'<div class="song"><b>'+esc(p[0])+'</b><small>'+esc(p[1])+' · '+esc(p[3])+'</small><div class="acts"><button class="btn main sm" data-pp="'+POP.indexOf(p)+'">Scegli</button></div></div>').join('')+'</div>').join('');
+ el.innerHTML='<h2>Catalogo</h2>'+tabs+body;
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;catalog()});
+ el.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{const s=TRAD[+b.dataset.tr];pre={t:s.t,q:s.t+' traditional song',x:s.x};form=true;home();window.scrollTo(0,0);$('#sU').focus()});
+ el.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const p=POP[+b.dataset.pp];pre={t:p[0]+' – '+p[1],q:p[0]+' '+p[1]};form=true;home();window.scrollTo(0,0);$('#sU').focus()})}
+/* --- segna i versi --- */
+function mark(s){stopAll();let k=-1;const marks=[];let start=0;
+ app.innerHTML='<button class="back" id="bk">← Le mie canzoni</button><div class="card"><div class="meta"><span>'+esc(s.title)+' · segna i versi</span></div><div class="vid"><div id="yt"></div></div><p class="hint" id="vErr"></p>'+
+ '<p id="ins">Fai partire il video. Quando inizia a cantare il primo verso, premi il pulsante rosso. Poi premilo alla fine di ogni verso.</p><div class="acts"><button class="btn red" id="m">Inizia a cantare adesso</button><button class="btn sm" id="u">Annulla l\'ultimo</button><button class="btn sm" id="r">Ricomincia</button></div><p class="hint">Puoi usare anche la barra spaziatrice.</p><div class="lyr" id="ly"></div></div>';
+ const draw=()=>{$('#ly').innerHTML=s.lines.map((l,i)=>'<p class="'+(i===k?'cur':i<k?'dn':'')+'">'+esc(l)+'</p>').join('');const c=$('#ly .cur');if(c)c.scrollIntoView({block:'nearest'});
+  $('#m').textContent=k<0?'Inizia a cantare adesso':k<s.lines.length-1?'Fine di questo verso':'Fine dell\'ultimo verso'};
+ const press=()=>{if(!ready)return;if(P.getPlayerState()!==1)P.playVideo();const t=now();if(k<0){start=Math.max(0,t-.4);k=0}else{marks.push(t);k++}
+  if(k>=s.lines.length){s.marks=marks;s.start=start;s.t=Date.now();save();P.pauseVideo();practice(s);return}draw()};
+ $('#m').onclick=press;
+ $('#u').onclick=()=>{if(k>0){marks.pop();k--}else k=-1;draw();if(ready)P.seekTo(Math.max(0,(k>0?marks[k-1]:k===0?start:0)-1),true)};
+ $('#r').onclick=()=>{k=-1;marks.length=0;if(ready){P.seekTo(0,true);P.pauseVideo()}draw()};
+ $('#bk').onclick=()=>{document.removeEventListener('keydown',key);home()};
+ const key=e=>{if(e.key===' '&&document.getElementById('m')&&!e.target.closest('input,textarea')){e.preventDefault();press()}};
+ document.addEventListener('keydown',key);
+ mountPlayer(s.vid);draw()}
+/* --- esercizio --- */
+function practice(s){stopAll();let i=0,mode='half',res=[],checked=false,slow=false;
+ app.innerHTML='<button class="back" id="bk">← Le mie canzoni</button><div class="card"><div class="meta"><span id="hd"></span><span class="chips" id="md"></span></div><div class="vid"><div id="yt"></div></div><p class="hint" id="vErr"></p><div id="ex"></div></div>';
+ $('#bk').onclick=home;
+ const seg=k=>[k?s.marks[k-1]:s.start,s.marks[k]+.15];
+ const play=()=>{const [a,b]=seg(i);segment(a-.1,b,slow?.75:1)};
+ const modes=[['all','Tutte le parole'],['half','Metà'],['one','Una parola']];
+ function draw(){
+  if(i>=s.lines.length){const ok=res.reduce((a,r)=>a+r.ok,0),tot=res.reduce((a,r)=>a+r.tot,0),pct=tot?Math.round(ok/tot*100):0;s.best=Math.max(s.best||0,pct);save();
+   $('#hd').textContent=s.title;$('#md').innerHTML='';
+   $('#ex').innerHTML='<div class="score">'+pct+'%</div><p>'+ok+' parole giuste su '+tot+'.</p><div class="acts"><button class="btn main" id="re">Rifai da capo</button><a class="btn" href="https://translate.google.com/?sl=en&tl=it&op=translate&text='+encodeURIComponent(s.lines.join('\n'))+'" target="_blank" rel="noopener">Traduci tutto il testo</a></div>';
+   $('#re').onclick=()=>{i=0;res=[];checked=false;draw();play()};return}
+  const L=s.lines[i],tk=tokens(L),hid=hidden(tk,mode),r=checked?res[i]:null;
+  $('#hd').textContent=s.title+' · verso '+(i+1)+' di '+s.lines.length;
+  $('#md').innerHTML=modes.map(m=>'<button class="chip" data-m="'+m[0]+'" aria-pressed="'+(mode===m[0])+'">'+m[1]+'</button>').join('');
+  $('#md').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;checked=false;draw()});
+  $('#ex').innerHTML='<div class="slots" id="sl">'+slots(tk,hid,r&&r.map)+'</div>'+
+  (r?'<p class="hint">'+(r.ok===r.tot?'Perfetto!':r.ok+' parole giuste su '+r.tot)+'</p>':'<p class="hint">Ogni trattino è una lettera. Spazio passa alla parola dopo, Invio controlla.</p>')+
+  '<div class="acts"><button class="btn" id="pl">▶ Riascolta il verso</button><button class="btn" id="sw" aria-pressed="'+slow+'">'+(slow?'Velocità normale':'Più lento')+'</button>'+
+  (r?'<button class="btn main" id="nx">Avanti</button><a class="btn" target="_blank" rel="noopener" href="https://translate.google.com/?sl=en&tl=it&op=translate&text='+encodeURIComponent(L)+'">Traduci il verso</a>':'<button class="btn main" id="ck">Controlla</button><button class="btn" id="ht">Aiutino</button><button class="btn" id="sk">Non lo so</button>')+'</div>'+
+  '<p class="hint">Il video si ferma troppo presto o troppo tardi? <button class="btn sm" id="am">− mezzo secondo</button> <button class="btn sm" id="ap">+ mezzo secondo</button></p>'+
+  '<div class="prog"><i style="width:'+Math.round(i/s.lines.length*100)+'%"></i></div>';
+  $('#pl').onclick=play;$('#sw').onclick=()=>{slow=!slow;draw();play()};
+  const adj=d=>{s.marks[i]=Math.max(seg(i)[0]+.3,s.marks[i]+d);save();play()};$('#am').onclick=()=>adj(-.5);$('#ap').onclick=()=>adj(.5);
+  if(r){$('#nx').onclick=()=>{i++;checked=false;draw();if(i<s.lines.length)play()};$('#nx').focus();return}
+  const ins=[...document.querySelectorAll('#sl .bx')];
+  ins.forEach((el,k)=>{el.addEventListener('input',()=>{if(el.value.length>=+el.maxLength&&ins[k+1])ins[k+1].focus()});
+   el.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();if(ins[k+1])ins[k+1].focus()}else if(e.key==='Enter'){e.preventDefault();check()}else if(e.key==='Backspace'&&!el.value&&ins[k-1]){e.preventDefault();ins[k-1].focus()}})});
+  const check=()=>{const map={};let ok=0;ins.forEach(n=>{const j=+n.dataset.i,v=n.value.trim(),g=same(norm(v),tk[j].n);if(g)ok++;map[j]={ok:g,v}});res[i]={map,ok,tot:ins.length};checked=true;draw()};
+  $('#ck').onclick=check;$('#ht').onclick=()=>ins.forEach(n=>{if(!n.value)n.value=tk[+n.dataset.i].core[0]});$('#sk').onclick=()=>{ins.forEach(n=>n.value='');check()};
+ }
+ mountPlayer(s.vid,()=>{});draw();
+ const first=()=>{const b=$('#pl');if(b)b.focus()};setTimeout(first,300)}
+home();
+}
+</script>
+</body>
+</html>
